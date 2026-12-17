@@ -1,0 +1,25 @@
+# Virtual environments & Node dependencies
+.venv/
+venv/
+env/
+node_modules/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+
+# Raw corpora & project workspaces
+data/*
+!data/.gitkeep
+projects/*
+!projects/.gitkeep
+dist/
+embeddings_cluster/
+
+# OS / editor artifacts
+.DS_Store
+.ipynb_checkpoints/
+*.bak

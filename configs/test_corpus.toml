@@ -1,0 +1,75 @@
+# LexiScape Test Configuration for data/ (57 English .txt documents)
+
+[project]
+name = "TestCorpus"
+projects_root = "projects"
+
+[curation]
+csv_delimiter = ";"
+export_xlsx = true
+source_preference = "auto"
+create_backups = true
+
+[parsing]
+# Directory of .txt files (D001..D057, 1 file = 1 document with doc_code & source_file)
+file_path = "data"
+
+[extraction]
+textual_fields = "text"
+language = "english"
+min_c_value = 3.0
+min_freq = 2
+min_doc_count = 1
+min_topG2 = 6.63
+list_length = 1000
+max_length = 10
+monograms_forbidden = true
+use_default_stoplist = false
+custom_stoplist_file = ""
+linguistic_preprocessing = true
+grammatical_criterion = "extended_noun_phrases"
+ranking_principle = "C-value"
+
+[clustering]
+model_name = "intfloat/multilingual-e5-large-instruct"
+# Level 1 (Fine — Strict Synonyms): Agglomerative Cosine Hierarchy
+agglom_min_cosine_sim = 0.92
+agglom_linkage = "complete"
+# Level 2 (Intermediate — Meso-Clusters): Cosine-KNN + NetworkX Louvain
+umap_n_neighbors = 5
+min_cosine_sim = 0.85
+louvain_resolution = 1.0
+# Level 3 (Coarse — Macro-Topics): Tuned BERTopic (UMAP + HDBSCAN)
+bertopic_umap_neighbors = 12
+bertopic_min_cluster_size = 10
+bertopic_min_samples = 2
+bertopic_reduce_outliers = true
+max_label_terms = 3
+max_terms_guardrail = 500
+
+[indexing]
+textual_fields = "text"
+load_from_curation = true
+word_boundaries = true
+case_sensitive = false
+one_occurrence_per_sentence = true
+non_overlapping_longest_match = true
+
+[network]
+metadata_file = "data/metadata.csv"
+corpus_join_col = "doc_code"
+metadata_join_col = "Corpus ID"
+network_type = "bipartite"
+primary_col = "doc_code"
+label_col = "name"
+metadata_attr_cols = ["name", "date", "collection", "source class", "default membership", "language"]
+edge_weight_metric = "npmi"
+target_density_pct = 5.0
+spatialize = true
+fa2_iterations = 4000
+fa2_scaling_ratio = 2.0
+term_color = "#AAAAAA"
+document_color = "#4F90F3"
+export_gexf = true
+export_html = true
+    

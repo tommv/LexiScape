@@ -1,0 +1,89 @@
+# LexiScape Local Project Configuration
+# Copy this file (e.g. to configs/my_study.toml) and adjust parameters for your corpus.
+# Run stages with:
+#   lexiscape parse   --config configs/my_study.toml
+#   lexiscape extract --config configs/my_study.toml
+#   (curate projects/<project>/01_Lexical_Curation.csv or LexiScape_<project>.xlsx in Excel)
+#   lexiscape cluster --config configs/my_study.toml
+#   (curate projects/<project>/02_Semantic_Clusters.csv or LexiScape_<project>.xlsx in Excel)
+#   lexiscape index   --config configs/my_study.toml
+#   lexiscape network --config configs/my_study.toml
+
+[project]
+name = "Test"
+# Base folder where per-project workspaces are created (projects/<name>/)
+projects_root = "projects"
+
+[curation]
+# Local curation backend settings
+csv_delimiter = ";"
+export_xlsx = true
+# Which file takes precedence when both .csv and .xlsx exist: "auto" (newest modified), "csv", or "xlsx"
+source_preference = "auto"
+create_backups = true
+
+[parsing]
+# Path to raw corpus file (.csv, .tsv, .xlsx, .json, .txt) or folder of .txt files (auto-detected)
+file_path = "data/corpus.csv"
+
+[extraction]
+textual_fields = "text"                # Comma-separated column names, e.g. "title, abstract"
+language = "english"                   # "english" | "portuguese" | "spanish" | "french"
+min_c_value = 3.0
+min_freq = 2
+min_doc_count = 1
+min_topG2 = 6.63                       # Dunning G2 keyness screen (0=off, 3.84=p<0.05, 6.63=p<0.01, 10.83=p<0.001)
+list_length = 1000
+max_length = 10
+monograms_forbidden = true
+use_default_stoplist = false
+custom_stoplist_file = ""              # Optional path to .txt/.csv with one stopword per line
+linguistic_preprocessing = true
+grammatical_criterion = "extended_noun_phrases" # "extended_noun_phrases" | "noun_phrases" | "adjectives" | "verbs" | "nouns"
+ranking_principle = "C-value"          # "C-value" | "Max_G2" | "Document_Count" | "Frequency" | "Gfidf"
+
+[clustering]
+# Block 2.5: 3-Tier Semantic Clustering (Agglomerative -> Louvain -> BERTopic)
+model_name = "intfloat/multilingual-e5-large-instruct"
+# Level 1 (Fine — Strict Synonyms): Agglomerative Cosine Hierarchy
+agglom_min_cosine_sim = 0.92
+agglom_linkage = "complete"            # "complete" (strict, no chaining) | "average"
+# Level 2 (Intermediate — Meso-Clusters): Cosine-KNN + NetworkX Louvain
+umap_n_neighbors = 5
+min_cosine_sim = 0.85
+louvain_resolution = 1.0
+# Level 3 (Coarse — Macro-Topics): Tuned BERTopic (UMAP + HDBSCAN)
+bertopic_umap_neighbors = 12
+bertopic_min_cluster_size = 10
+bertopic_min_samples = 2
+bertopic_reduce_outliers = true
+max_label_terms = 3
+max_terms_guardrail = 500
+
+[indexing]
+textual_fields = "text"
+load_from_curation = true
+word_boundaries = true
+case_sensitive = false
+one_occurrence_per_sentence = true
+non_overlapping_longest_match = true   # Prevents shorter terms matching inside longer curated phrases
+
+[network]
+# Optional external metadata enrichment (joined onto parsed corpus before bipartite export)
+metadata_file = ""                     # e.g. "data/metadata.csv" (leave blank to skip)
+corpus_join_col = "doc_code"           # Key column in parsed corpus (e.g. "doc_code", "source_file", "lexiscape_id")
+metadata_join_col = ""                 # Key column in metadata file (defaults to corpus_join_col if blank)
+# "bipartite" (two node types, directed Document -> Term) or "standard" (one node type)
+network_type = "bipartite"
+primary_col = "lexiscape_id"           # Document ID by default (or any corpus / imported metadata column)
+label_col = ""                         # Optional metadata column for second-partition node labels (blank = same as primary_col)
+metadata_attr_cols = []                # Optional list of columns to attach as attributes on second-partition nodes
+edge_weight_metric = "npmi"            # "npmi" (Positive NPMI) | "g2" (Dunning G2) | "chi2" (Cortext Chi2) | "raw_frequency"
+target_density_pct = 5.0               # % of curated terms connected on average per document/category (100.0 = keep all positive edges)
+spatialize = true                      # ForceAtlas2 via Graphology (LinLog mode, gravity = 0)
+fa2_iterations = 4000
+fa2_scaling_ratio = 2.0
+term_color = "#AAAAAA"
+document_color = "#4F90F3"
+export_gexf = true
+export_html = true

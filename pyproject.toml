@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lexiscape"
+version = "1.2.0"
+description = "LexiScape: Modular NLP, semantic clustering, and socio-semantic network pipeline for local CLI, JupyterLab, and Google Colab."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "networkx>=3.0",
+    "tqdm>=4.65",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+nlp = [
+    "spacy>=3.7",
+]
+clustering = [
+    "chromadb>=0.5",
+    "sentence-transformers>=3.0",
+    "umap-learn>=0.5",
+    "scikit-learn>=1.3",
+    "bertopic>=0.16",
+]
+colab = [
+    "gspread>=6.0",
+    "gspread-formatting>=1.1",
+    "google-auth>=2.0",
+]
+jupyter = [
+    "jupyterlab>=4.0",
+    "ipywidgets>=8.0",
+    "ipysigma>=0.24",
+]
+dev = [
+    "pytest>=8.0",
+]
+all = [
+    "lexiscape[nlp,clustering,jupyter,dev]",
+]
+
+[project.scripts]
+lexiscape = "lexiscape.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
